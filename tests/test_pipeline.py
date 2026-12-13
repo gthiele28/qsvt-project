@@ -7,8 +7,8 @@ from qsvt.block_encoding import block_encoding
 from qsvt.hamiltonian import (TFIM_TERMS, alpha, exact_evolution, h_matrix,
                               matrix_function, with_identity_shift)
 from qsvt.metrics import block, op_error, success_probability
-from qsvt.qsp_phases import (SCALE, eval_cheb, find_phases, jacobi_anger_cos,
-                             jacobi_anger_sin, qsp_unitary_wx)
+from qsvt.qsp_phases import (SCALE, PhaseFindingError, eval_cheb, find_phases,
+                             jacobi_anger_cos, jacobi_anger_sin, qsp_unitary_wx)
 from qsvt.qsvt_circuit import hamiltonian_simulation_circuit, qsvt_circuit
 
 N = 2
@@ -34,6 +34,12 @@ def test_phase2_pyqsp_gives_imaginary_part(coefs):
     assert len(phis) == len(coefs) and np.allclose(phis, phis[::-1])
     got = np.array([qsp_unitary_wx(phis, a)[0, 0].imag for a in XS])
     assert np.max(abs(got - eval_cheb(coefs, XS))) < 1e-10
+
+
+def test_phase2_invalid_target_raises():
+    # scale 1 at degree 4 overshoots 1; pyqsp alone would return wrong phases silently
+    with pytest.raises(PhaseFindingError):
+        find_phases(jacobi_anger_cos(3.6, 4, scale=1.0))
 
 
 @pytest.mark.parametrize("terms", [

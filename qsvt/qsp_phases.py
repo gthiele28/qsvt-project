@@ -7,6 +7,12 @@ from numpy.polynomial import chebyshev as cheb
 from scipy.special import jv
 
 SCALE = 0.9  # every target is SCALE*f so that |poly| < 1 with margin
+CHECK_TOL = 1e-9  # largest |Im P - poly| on the check grid before phases count as wrong
+
+
+class PhaseFindingError(ValueError):
+    """The target is not a valid QSP polynomial, or the phases do not reproduce it.
+    pyqsp itself only prints "Max iteration reached" and returns wrong phases."""
 
 
 def jacobi_anger_cos(tau, d, scale=SCALE):
@@ -35,16 +41,33 @@ def truncation_bound(tau, d, kmax=400):
     return 2 * np.sum(np.abs(jv(k, tau)))
 
 
-def find_phases(cheb_coefs, quiet=True):
+def max_abs(cheb_coefs, n=4001):
+    """max |poly(x)| over a uniform grid on [-1, 1]."""
+    return float(np.max(np.abs(eval_cheb(cheb_coefs, np.linspace(-1, 1, n)))))
+
+
+def find_phases(cheb_coefs, quiet=True, check=True):
     """pyqsp symmetric-QSP phases. Wx convention; the polynomial appears as
-    Im<0|U|0>. Returns d+1 phases for a degree-d polynomial."""
+    Im<0|U|0>. Returns d+1 phases for a degree-d polynomial.
+
+    With check=True, raises PhaseFindingError if max|poly| >= 1 on [-1, 1] (no
+    valid phases exist) or if the returned phases miss the polynomial by more
+    than CHECK_TOL on a grid, instead of returning wrong phases silently."""
     from pyqsp.angle_sequence import QuantumSignalProcessingPhases
 
+    if check and (peak := max_abs(cheb_coefs)) >= 1:
+        raise PhaseFindingError(f"max|poly| = {peak:.4f} >= 1 on [-1, 1]; not a valid QSP target")
     sink = io.StringIO() if quiet else None
     with contextlib.redirect_stdout(sink) if quiet else contextlib.nullcontext():
         phis, _reduced, _parity = QuantumSignalProcessingPhases(
             cheb_coefs, method="sym_qsp", chebyshev_basis=True)
-    return np.asarray(phis, dtype=float)
+    phis = np.asarray(phis, dtype=float)
+    if check:
+        xs = np.linspace(-1, 1, 41)
+        miss = max(abs(qsp_unitary_wx(phis, a)[0, 0].imag - eval_cheb(cheb_coefs, a)) for a in xs)
+        if miss > CHECK_TOL:
+            raise PhaseFindingError(f"phases reproduce the polynomial only to {miss:.1e}")
+    return phis
 
 
 def qsp_unitary_wx(phis, a):

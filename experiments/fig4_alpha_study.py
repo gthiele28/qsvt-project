@@ -7,7 +7,7 @@ from common import FIGS, write_csv
 
 from qsvt.hamiltonian import TFIM_TERMS, alpha, exact_evolution, with_identity_shift
 from qsvt.metrics import block, op_error, resources
-from qsvt.qsp_phases import SCALE
+from qsvt.qsp_phases import SCALE, PhaseFindingError
 from qsvt.qsvt_circuit import hamiltonian_simulation_circuit
 
 t, eps = 1.0, 1e-6
@@ -15,7 +15,10 @@ rows = []
 for c in [0.0, 1.0, 2.0, 4.0, 6.0]:
     terms = with_identity_shift(TFIM_TERMS, c)
     for d in range(2, 80, 2):
-        qc = hamiltonian_simulation_circuit(terms, t, d)
+        try:
+            qc = hamiltonian_simulation_circuit(terms, t, d)
+        except PhaseFindingError:
+            continue  # truncated target exceeds 1 at this low degree; cannot meet eps anyway
         err = op_error(block(qc, 2) / (SCALE / 2), exact_evolution(terms, t))
         if err < eps:
             res = resources(qc)
