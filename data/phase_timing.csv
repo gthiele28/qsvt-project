@@ -1,0 +1,13 @@
+target,degree,median_ms,min_ms,machine
+"cos, tau=3.6",8,1.9,1.8,"Darwin arm64, Python 3.13.5"
+"cos, tau=3.6",14,4.3,4.2,"Darwin arm64, Python 3.13.5"
+"cos, tau=3.6",20,7.6,7.5,"Darwin arm64, Python 3.13.5"
+"cos, tau=3.6",30,15.2,15.0,"Darwin arm64, Python 3.13.5"
+"cos, tau=3.6",40,26.2,25.9,"Darwin arm64, Python 3.13.5"
+"sin, tau=3.6",9,1.6,1.5,"Darwin arm64, Python 3.13.5"
+"sin, tau=3.6",15,3.6,3.5,"Darwin arm64, Python 3.13.5"
+"sin, tau=3.6",21,6.4,6.3,"Darwin arm64, Python 3.13.5"
+"sin, tau=3.6",31,12.7,12.5,"Darwin arm64, Python 3.13.5"
+"sin, tau=3.6",41,21.5,21.4,"Darwin arm64, Python 3.13.5"
+"erf, k=8",69,69.8,68.3,"Darwin arm64, Python 3.13.5"
+"erf, k=8",89,111.5,110.9,"Darwin arm64, Python 3.13.5"
