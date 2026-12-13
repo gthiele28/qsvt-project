@@ -1,11 +1,12 @@
 # QSVT end to end: block-encoding a small Hamiltonian and running it in Qiskit
 
-Reference implementation for the CS 198-148 final project. It block-encodes
-H = XX + 0.5 ZI + 0.3 IZ with an LCU, finds QSP phases with pyqsp, builds the
-QSVT circuit in Qiskit, and reproduces exp(-iHt) on the Aer simulator.
+Code for a final project in CS 198-148 (Quantum Algorithms DeCal, UC Berkeley,
+Fall 2026). It block-encodes H = XX + 0.5 ZI + 0.3 IZ with an LCU, finds QSP
+phases with pyqsp, builds the QSVT circuit in Qiskit, and reproduces exp(-iHt)
+on the Aer simulator.
 
-These files are the code that was run while the implementation guide was
-written (Linux, Python 3.13). The guide explains every module phase by phase.
+Tested with Python 3.13 on macOS and Linux, using the pinned versions in
+`requirements.txt`.
 
 ## Install
 
@@ -37,6 +38,6 @@ figures, a PDF to `figures/`.
     qsvt/block_encoding.py   PREP, SELECT, U = PREP^dagger SELECT PREP
     qsvt/qsvt_circuit.py     projector phases, QSVT sequence, exp(-iHt) circuit
     qsvt/metrics.py          block extraction, error, success probability, gate counts
-    tests/test_pipeline.py   one test group per phase of the guide
+    tests/test_pipeline.py   one test group per pipeline stage, each checked against an exact reference
     experiments/             one script per figure or table
-    data/  figures/          generated outputs from the reference run
+    data/  figures/          generated outputs, committed so every reported number traces to a file

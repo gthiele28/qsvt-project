@@ -1,4 +1,4 @@
-"""Run with:  pytest -q        (about 10 s). Every phase of the guide ends on one of these."""
+"""Run with:  pytest -q   (about 1 s). One test group per pipeline stage, in build order."""
 import numpy as np
 import pytest
 from qiskit.quantum_info import Operator
